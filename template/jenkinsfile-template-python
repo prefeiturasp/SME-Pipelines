@@ -130,7 +130,7 @@ pipeline {
             steps {
                 script {
                     env.failedStage = env.STAGE_NAME
-                    buildImage(
+                    buildImageWithTags(
                         imageName: "sme-app",
                         sendRegistry: "yes",
                         dockerfilePath: "Dockerfile"
@@ -158,9 +158,11 @@ pipeline {
                 script{
                     env.failedStage = env.STAGE_NAME
                     
-                    restartDeployment(
+                    setImage(
                         deploymentName: "sme-app",
-                        namespace: env.namespace // valor obtido do environment
+                        imageName: "sme-app",
+                        containerName: "sme-app",
+                        namespace: env.namespace
                     )
                 }
             }
