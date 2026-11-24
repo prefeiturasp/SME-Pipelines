@@ -152,6 +152,43 @@ pipeline {
             }
         }
 
+        stage('Migrations') {
+            when { anyOf { branch 'master'; branch 'homolog'; branch 'test'; } }
+            steps {
+                script {
+                    withCredentials([file(credentialsId: "${kubeconfig}", variable: 'config')]){
+                        echo 'Executando migrações'
+                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                            
+                            setImage(
+                                deploymentName: "sgp-calendario-migration",
+                                imageName: "sgp-calendario-api",
+                                containerName: "sgp-calendario-migration",
+                                namespace: env.namespace
+                            )
+
+                            sh '''
+                                [ -f "$HOME/.kube/config" ] && rm -f "$HOME/.kube/config"
+                                mkdir -p "$HOME/.kube"
+                                cp "$config" "$HOME/.kube/config"
+                                export KUBECONFIG="$HOME/.kube/config"
+                                
+                                kubectl scale deployment/sgp-calendario-migration --replicas=0 -n ${namespace}
+                                sleep 30
+
+                                kubectl scale deployment/sgp-calendario-migration --replicas=1 -n ${namespace}
+                                sleep 30
+                            '''
+                            sh 'kubectl exec -it deployment/sgp-calendario-migration -n ${namespace} -- python manage.py makemigrations calendario eventos'
+                            sh 'kubectl exec -it deployment/sgp-calendario-migration -n ${namespace} -- python manage.py showmigrations'
+                            sh 'kubectl scale deployment/sgp-calendario-migration --replicas=0 -n ${namespace}'
+                            echo 'Migrations concluidas.'
+                        }
+                    }
+                }
+            }
+        }
+
         stage('Deploy') {
             when { anyOf { branch 'master'; branch 'homolog'; branch 'test'; } }
             steps {
