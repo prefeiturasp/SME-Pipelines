@@ -54,7 +54,7 @@ pipeline {
                         requirementsDir: "requirements/local.txt",
                         withMigration: "true",
                         credentialEnv: "sgp_calendario_env",
-                        testCommand: "make coverage"
+                        testCommand: "coverage run manage.py test"
                     )
                 }
             }
