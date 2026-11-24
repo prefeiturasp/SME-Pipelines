@@ -90,7 +90,7 @@ pipeline {
                         dotnetVersion: env.DOTNET_DEFAULT,
                         coverageType: "dotnet-coverage",
                         project: "SME.SGP.sln",
-                        coverageExclusions: "Dockerfile.dev,**/teste/**,**/*Dto.cs,**/*ViewModel.cs,**/Migrations/**",
+                        coverageExclusions: "Dockerfile.dev,**/teste/**,**/e2e/**,**/*Dto.cs,**/*ViewModel.cs,**/Migrations/**",
                         sonarExclusions: "Dockerfile.dev,teste/**,**/Configurations/**,**/*Dto.cs,**/*ViewModel.cs,**/Startup.cs,**/Program.cs"
                     )
                 }
