@@ -19,7 +19,7 @@ def call(Map stageParams) {
         sh "pip install -e \".[${pyProject}]\""
     }
 
-    sh 'pip install --root-user-action=ignore coverage'
+    sh 'python -c "import coverage" 2>/dev/null || pip install --root-user-action=ignore coverage'
 
     def runTests = {
         if (withMigration == "true") {
