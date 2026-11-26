@@ -29,8 +29,7 @@ def call(Map stageParams) {
                     -Dsonar.sources=.
             """
         } else {
-            sh "git fetch origin refs/heads/${env.CHANGE_TARGET}:refs/remotes/origin/${env.CHANGE_TARGET}"
-            sh "git show-ref | grep ${env.CHANGE_TARGET}"
+            gitFetchTarget()
             
             sh"""
                 ${scannerHome}/bin/sonar-scanner \
