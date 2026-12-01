@@ -9,7 +9,7 @@ pipeline {
         registryUrl = 'registryEndpoint'
         TELEGRAM_CHAT_ID = 'telegramChatIdTest' 
         SONAR_PROJECT = 'SME-GoogleClassroom-API'
-        DOTNET_DEFAULT = "dotnet-5"
+        DOTNET_DEFAULT = "dotnet-8"
         project = "google-classroom"
     }
 
