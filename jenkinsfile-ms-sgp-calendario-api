@@ -177,8 +177,7 @@ pipeline {
                             kubectl scale deployment/sgp-calendario-migration --replicas=1 -n ${namespace}
                             sleep 30
                         '''
-                        sh 'kubectl exec -it deployment/sgp-calendario-migration -n ${namespace} -- python manage.py makemigrations calendario eventos motor_dias_letivos'
-                        sh 'kubectl exec -it deployment/sgp-calendario-migration -n ${namespace} -- python manage.py showmigrations'
+                        sh 'kubectl exec deployment/sgp-calendario-migration -n ${namespace} -- bash scripts/executar_migrations.sh'
                         sh 'kubectl scale deployment/sgp-calendario-migration --replicas=0 -n ${namespace}'
                         echo 'Migrations concluidas.'
                     }
