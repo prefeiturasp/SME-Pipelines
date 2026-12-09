@@ -77,7 +77,7 @@ pipeline {
                     sonarqubePython(
                         dockerfilePath: "./Dockerfile",
                         coverageExclusions: "Dockerfile*,**/testes/**,**/e2e/**,cypress.config.js,**/migrations/**,config/**,docs/**,**/tests/**",
-                        sonarExclusions: "Dockerfile.dev,**/testes/**,cypress.config.js"
+                        sonarExclusions: "Dockerfile.dev,**/testes/**,cypress.config.js,**/migrations/**"
                     )
                 }
             }
