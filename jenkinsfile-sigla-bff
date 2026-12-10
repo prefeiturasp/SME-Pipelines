@@ -57,8 +57,7 @@ pipeline {
                     pythonTest(
                         requirementsDir: "requirements/local.txt",
                         withMigration: "false",
-                        credentialEnv: "sigla_bff_env",
-                        testCommand: "coverage run manage.py test"
+                        testCommand: "coverage run -m pytest"
                     )
                 }
             }
