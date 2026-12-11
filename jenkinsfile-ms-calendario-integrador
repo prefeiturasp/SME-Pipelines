@@ -6,7 +6,7 @@ pipeline {
         branchname = env.BRANCH_NAME.toLowerCase()
         kubeconfig = getKubeconf(env.branchname)
 
-        namespace = "${env.branchname == 'test' ? 'sme-sgp-calendario-integrador-qa' : env.branchname == 'homolog' ? 'sme-sgp-calendario-integrador-hom' : 'sme-sgp-calendario-integrador'}"
+        namespace = "${env.branchname == 'test' ? 'sme-sgp-calendario-qa' : env.branchname == 'homolog' ? 'sme-sgp-calendario-hom' : 'sme-sgp-calendario'}"
 
         TELEGRAM_CHAT_ID = 'telegramChatIdCotic'
         SONAR_PROJECT = "SME-SGP-Calendario-Integrador"
