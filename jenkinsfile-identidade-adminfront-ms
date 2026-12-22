@@ -10,6 +10,7 @@ pipeline {
         project = "identidade-ms"
         SONAR_PROJECT = 'SME-Identidade-Admin-Microfrontend'
         TELEGRAM_CHAT_ID = 'telegramChatIdCotic'
+        REPO_NAME = 'prefeiturasp/SME-Identidade-Admin-Microfrontend'
         GRUPO_APROVADORES = 'aprovadores-identidade-ms'
     }
     
