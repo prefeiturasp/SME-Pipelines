@@ -78,16 +78,12 @@ pipeline {
             steps {
                 script {
                     env.failedStage = env.STAGE_NAME
-
-                    // unstash 'ApiTeste'
-                    // unstash 'AplicacaoTeste'
-
-                    sonarqubeDotnet(
-                        dotnetVersion: env.DOTNET_DEFAULT,
-                        coverageType: "dotnet-coverage",
-                        project: "sme.gclass.api.worker.rabbit/SME.GoogleClassroom.Worker.Rabbit.csproj",
-                        coverageExclusions: "**/SME.SGP.Api.Teste/Controllers/**,**/teste/**,**/*Dto.cs,**/*ViewModel.cs",
-                        sonarExclusions: "SME.SGP.Api.Teste/Controllers/**,teste/**,**/Migrations/**,**/Configurations/**,**/*Dto.cs,**/*ViewModel.cs,**/Startup.cs,**/Program.cs"
+                    
+                    sonarqubeReact(
+                        nodeVersion: "node-22",
+                        dockerfilePath: "./Dockerfile.production",
+                        coverageExclusions: "Dockerfile*,**/testes/**,cypress.config.js,src/styles/**,**/.next/**,**/*.test.tsx,**/*.test.ts,**/setupTests.ts,src/components/ui/**,src/const.ts,src/app/api/*,src/lib/auth/__tests__/*,*/types/*,**/_material/**,next.config.mjs,tailwind.config.js,postcss.config.mjs,src/lib/zod-i18n.ts,next-env.d.ts,vitest.config.ts,eslint.config.mjs,eslint.config.mjs",
+                        sonarExclusions: "**/testes/**,cypress.config.js,**/.next/**,**/*.test.tsx,**/*.test.ts,**/setupTests.ts,src/components/ui/**,src/const.ts,src/app/api/*,src/lib/auth/__tests__/*,*/types/*,**/_material/**,next.config.mjs,tailwind.config.js,postcss.config.mjs,src/lib/zod-i18n.ts,next-env.d.ts,vitest.config.ts,eslint.config.mjs,eslint.config.mjs"
                     )
                 }
             }
