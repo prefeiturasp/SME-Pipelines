@@ -175,38 +175,73 @@ pipeline {
                 }
             }
         }
+
         stage('Migrations') {
-            when { anyOf { branch 'master'; branch 'homolog'; branch 'test'; } }
+            when {
+                anyOf {
+                    branch 'master'
+                    branch 'homolog'
+                    branch 'test'
+                }
+            }
             steps {
                 script {
-                    withCredentials([file(credentialsId: "${kubeconfig}", variable: 'config')]){
-                        echo 'Executando migrações'
-                        setImage(
-                            deploymentName: "sgp-cal-integrador-mg",
-                            imageName: "sgp-calendario-integrador",
-                            containerName: "sgp-cal-integrador-mg",
-                            namespace: env.namespace
-                        )
-
-                        sh '''
-                            [ -f "$HOME/.kube/config" ] && rm -f "$HOME/.kube/config"
-                            mkdir -p "$HOME/.kube"
-                            cp "$config" "$HOME/.kube/config"
-                            export KUBECONFIG="$HOME/.kube/config"
-                            
-                            kubectl scale deployment/sgp-cal-integrador-mg --replicas=0 -n ${namespace}
-                            sleep 30
-
-                            kubectl scale deployment/sgp-cal-integrador-mg --replicas=1 -n ${namespace}
-                            sleep 30
-                        '''
-                        sh 'kubectl exec deployment/sgp-cal-integrador-mg -n ${namespace} -- bash scripts/executar_migrations.sh'
-                        sh 'kubectl scale deployment/sgp-cal-integrador-mg --replicas=0 -n ${namespace}'
-                        echo 'Migrations concluidas.'
+                    env.failedStage = env.STAGE_NAME
+                    // Não inferir a tag pelo nome da branch nem usar latest.
+                    def tag = env.releaseTag?.trim()
+                    if (!tag || tag == 'null') {
+                        tag = env.imageTag?.trim()
                     }
+                    if (!tag || tag in ['null', 'latest'] || !(tag ==~ /[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}/)) {
+                        error 'Tag indisponível ou inválida. Confira se buildImageWithTags exporta env.imageTag ou env.releaseTag.'
+                    }
+
+                    withCredentials([file(credentialsId: env.kubeconfig, variable: 'KUBECONFIG')]) {
+                        withEnv(["MG_TAG=${tag}"]) {
+                            sh(label: 'Executar migrations do Integrador', script: '''
+                                set -eu
+                                deployment=sgp-cal-integrador-mg
+                                container=sgp-calendario-integrador-migration
+                                image="registry.sme.prefeitura.sp.gov.br/$project/$branchname/sgp-calendario-integrador:$MG_TAG"
+
+                                k() {
+                                    kubectl -n "$namespace" "$@"
+                                }
+
+                                echo "Migrations | $namespace | $deployment | $container | $image"
+                                target="deployment/$deployment"
+                                names=$(k get "$target" -o jsonpath='{.spec.template.spec.containers[*].name}')
+                                case " $names " in
+                                    *" $container "*) ;;
+                                    *) echo "Container ausente. Encontrados: $names" >&2; exit 1 ;;
+                                esac
+                                replicas=$(k get "$target" -o jsonpath='{.spec.replicas}')
+                                if [ "$replicas" != 0 ]; then
+                                    echo "Já existem réplicas solicitadas. Verifique se há outra migração em andamento." >&2
+                                    exit 1
+                                fi
+
+                                k set image "$target" "$container=$image"
+                                k rollout status "$target" --timeout=120s
+
+                                cleanup() {
+                                    rc=$?
+                                    trap - EXIT
+                                    k scale "$target" --replicas=0 || rc=1
+                                    exit "$rc"
+                                }
+                                k scale "$target" --current-replicas=0 --replicas=1
+                                trap cleanup EXIT
+                                k rollout status "$target" --timeout=300s
+                                k exec "$target" -c "$container" -- bash scripts/executar_migrations.sh
+                            ''')
+                        }
+                    }
+                    echo 'Migrations concluídas.'
                 }
             }
         }
+
         stage('Deploy') {
             when {
                 anyOf {
