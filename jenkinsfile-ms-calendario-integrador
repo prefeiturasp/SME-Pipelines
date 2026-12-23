@@ -184,7 +184,7 @@ pipeline {
                         setImage(
                             deploymentName: "sgp-cal-integrador-mg",
                             imageName: "sgp-calendario-integrador",
-                            containerName: "sgp-calendario-integrador-migration",
+                            containerName: "sgp-cal-integrador-mg",
                             namespace: env.namespace
                         )
 
@@ -197,7 +197,7 @@ pipeline {
                             kubectl scale deployment/sgp-cal-integrador-mg --replicas=0 -n ${namespace}
                             sleep 30
 
-                            kubectl scale deployment/sgp-cal--integrador-mg --replicas=1 -n ${namespace}
+                            kubectl scale deployment/sgp-cal-integrador-mg --replicas=1 -n ${namespace}
                             sleep 30
                         '''
                         sh 'kubectl exec deployment/sgp-cal-integrador-mg -n ${namespace} -- bash scripts/executar_migrations.sh'
