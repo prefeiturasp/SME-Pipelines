@@ -232,9 +232,9 @@ pipeline {
                     env.failedStage = env.STAGE_NAME
 
                     setImage(
-                        deploymentName: "sgp-calendario-integrador-worker",
+                        deploymentName: "sgp-calendario-integrador",
                         imageName: "sgp-calendario-integrador",
-                        containerName: "sgp-calendario-integrador-worker",
+                        containerName: "sgp-calendario-integrador",
                         namespace: env.namespace
                     )
                 }
