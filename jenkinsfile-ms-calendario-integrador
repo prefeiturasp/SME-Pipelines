@@ -188,7 +188,7 @@ pipeline {
                         setImage(
                             deploymentName: "sgp-cal-integrador-mg",
                             imageName: "sgp-calendario-integrador",
-                            containerName: "sgp-calendario-integrador-migration",
+                            containerName: "sgp-cal-integrador-mg",
                             namespace: env.namespace
                         )
 
