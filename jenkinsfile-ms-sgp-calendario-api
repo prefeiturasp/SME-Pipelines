@@ -197,6 +197,13 @@ pipeline {
                         containerName: "sgp-calendario-api",
                         namespace: env.namespace
                     )
+
+                    setImage(
+                        deploymentName: "sgp-calendario-api-worker",
+                        imageName: "sgp-calendario-api",
+                        containerName: "sgp-calendario-api-worker",
+                        namespace: env.namespace
+                    )
                 }
             }
         }
