@@ -79,7 +79,7 @@ pipeline {
                 script {
                     env.failedStage = env.STAGE_NAME
                     
-                    sonarqubeReact(
+                    sonarqubeDotnet(
                         dotnetVersion: env.DOTNET_DEFAULT,
                         coverageType: "dotnet-coverage",
                         dockerfilePath: "./Dockerfile.production",
