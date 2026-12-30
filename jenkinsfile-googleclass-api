@@ -7,7 +7,7 @@ pipeline {
         namespace = "${env.branchname == 'test' ? 'googleclass-qa' : env.branchname == 'homolog' ? 'googleclass-hom' : 'sme-googleclass' }"
         registryCredential = 'svc_jenkins'
         registryUrl = 'registryEndpoint'
-        TELEGRAM_CHAT_ID = 'telegramChatIdTest'
+        TELEGRAM_CHAT_ID = 'telegramChatIdEMFORPEF'
         SONAR_PROJECT = 'SME-GoogleClassroom-API'
         DOTNET_DEFAULT = "dotnet-8"
         project = "google-classroom"
