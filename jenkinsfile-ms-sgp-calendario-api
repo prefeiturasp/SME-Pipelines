@@ -156,6 +156,7 @@ pipeline {
             when { anyOf { branch 'master'; branch 'homolog'; branch 'test'; } }
             steps {
                 script {
+                    env.failedStage = env.STAGE_NAME
                     withCredentials([file(credentialsId: "${kubeconfig}", variable: 'config')]){
                         echo 'Executando migrações'
                         setImage(
